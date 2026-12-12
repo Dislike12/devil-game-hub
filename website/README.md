@@ -93,13 +93,36 @@ Bundled first-party games live in `public/games/<name>/index.html` and use a rel
 Note: some third-party hosts send `X-Frame-Options`/CSP headers that block embedding in a
 browser iframe. The player shows an "Open it in a new tab" fallback for those games.
 
-## Cloudflare Pages deployment
+## Cloudflare deployment
 
-1. Push the repository (the `website` folder) to Git.
+Cloudflare account id: `7df79c9183226f48f57683dc3dee499b`.
+
+### Option A — Workers with static assets (config is in the repo)
+
+The root `wrangler.jsonc` serves `website/dist` and sends unknown paths to the SPA
+fallback. Deploy from the repository root:
+
+```bash
+cd website && npm ci && npm run build
+cd .. && npx wrangler deploy
+```
+
+To build on every push, connect the repository in the Cloudflare dashboard →
+Workers & Pages → Create → Workers → Connect to Git. Use:
+
+- Root directory: `/`
+- Build command: `cd website && npm ci && npm run build`
+- Deploy command: `npx wrangler deploy`
+
+### Option B — Pages (build settings are in the dashboard)
+
+1. Push the repository to Git.
 2. Cloudflare Pages → Create project → connect the repository.
 3. Build command: `npm run build`, build output directory: `dist`, root directory: `website`.
 4. Add the `VITE_*` variables under Settings → Environment variables.
 5. `public/_redirects` already contains the SPA fallback (`/*  /index.html  200`).
+
+Do not run both options for the same hostname. Pick one project.
 
 ## Android WebView notes
 

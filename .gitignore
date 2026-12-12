@@ -16,6 +16,7 @@ app/build/
 website/node_modules/
 website/dist/
 website/.env.local
+.wrangler/
 *.log
 
 # local backup of removed games (not part of the project)
