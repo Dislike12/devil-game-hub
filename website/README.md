@@ -120,7 +120,10 @@ Workers & Pages → Create → Workers → Connect to Git. Use:
 2. Cloudflare Pages → Create project → connect the repository.
 3. Build command: `npm run build`, build output directory: `dist`, root directory: `website`.
 4. Add the `VITE_*` variables under Settings → Environment variables.
-5. `public/_redirects` already contains the SPA fallback (`/*  /index.html  200`).
+5. Add a file `website/public/_redirects` with the line `/*  /index.html  200` for the SPA
+   fallback. Do this only for Pages. Workers already get the fallback from
+   `wrangler.jsonc`, and the same rule makes the Workers deploy fail with
+   "Infinite loop detected in this rule".
 
 Do not run both options for the same hostname. Pick one project.
 
@@ -129,7 +132,6 @@ Do not run both options for the same hostname. Pick one project.
 ```
 website/
   public/games.json        bundled game catalog
-  public/_redirects        SPA fallback for Pages
   public/games/            first-party hosted games, when added
   src/firebase.ts          Firebase initialisation (env driven)
   src/services/            users, friends, presence, chat, games
