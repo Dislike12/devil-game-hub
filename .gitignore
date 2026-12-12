@@ -1,0 +1,22 @@
+*.iml
+.gradle
+/local.properties
+local.properties
+/.idea/
+.kotlin/
+/.freebuff/
+/build/
+app/build/
+/captures
+.externalNativeBuild
+.cxx
+.DS_Store
+
+# website
+website/node_modules/
+website/dist/
+website/.env.local
+*.log
+
+# local backup of removed games (not part of the project)
+_deleted_games/
