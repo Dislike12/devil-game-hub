@@ -7,8 +7,5 @@ website/.env.local
 .wrangler/
 *.log
 
-# local backup of removed games (not part of the project)
-_deleted_games/
-
 # Freebuff
 .freebuff/

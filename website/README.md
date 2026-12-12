@@ -29,9 +29,9 @@ presence, profile writes, account deletion, and Ludo room chat.
 
 ## Configuration
 
-All configuration is read from environment variables (see `.env.example`). `.env` is
-committed with public client values taken from `app/google-services.json`; these are
-client identifiers, not secrets. Never add service-account keys or admin credentials.
+All configuration is read from environment variables (see `.env.example`). `.env` holds
+public Firebase web client values; these are client identifiers, not secrets. Never add
+service-account keys or admin credentials.
 
 | Variable | Purpose |
 | --- | --- |
@@ -124,32 +124,20 @@ Workers & Pages → Create → Workers → Connect to Git. Use:
 
 Do not run both options for the same hostname. Pick one project.
 
-## Android WebView notes
-
-- Sign-in automatically uses `signInWithRedirect` inside a WebView (`; wv)` user agent),
-  because popups are not supported there. The Android wrapper must keep the same WebView
-  instance for the redirect to return, allow third-party cookies for the auth domain, and
-  use a custom scheme or `WebViewClient` that keeps Firebase auth URLs inside the WebView.
-- Back navigation uses the browser history stack, so the Android back button should call
-  `webView.canGoBack() ? webView.goBack() : super.onBackPressed()`.
-- The app never reloads on orientation change (dynamic viewport units, no fixed heights).
-- `screen.orientation.lock()` is attempted for landscape games and silently skipped when
-  the WebView does not support it.
-- Microphone/camera/gamepad permissions are requested through the `allow` attribute on the
-  game frame; the Android wrapper must forward `onPermissionRequest` in its `WebChromeClient`.
-
 ## Project structure
 
 ```
 website/
   public/games.json        bundled game catalog
-  public/games/             first-party hosted games (copied from Android assets)
+  public/_redirects        SPA fallback for Pages
+  public/games/            first-party hosted games, when added
   src/firebase.ts          Firebase initialisation (env driven)
   src/services/            users, friends, presence, chat, games
   src/store/               auth, prefs, friends, notifications, games (Zustand)
   src/screens/             auth, home, library, favorites, friends, chat,
                            notifications, profile, settings, player
-  src/games/ludo/          isolated Ludo module (engine, board, menus, room chat)
+  src/games/registry.ts    central game list (add a game here)
+  src/games/kit/           shared game frame, panels, sound, high scores
   src/components/          shared UI (header, bottom nav, cards, sheets)
   MIGRATION_REPORT.md      feature-by-feature conversion report
 ```
