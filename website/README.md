@@ -97,41 +97,26 @@ browser iframe. The player shows an "Open it in a new tab" fallback for those ga
 
 Cloudflare account id: `7df79c9183226f48f57683dc3dee499b`.
 
-### Option A — Workers with static assets (config is in the repo)
+This project deploys as a **Cloudflare Pages** project. The build settings live in the
+dashboard:
 
-The root `wrangler.jsonc` serves `website/dist` and sends unknown paths to the SPA
-fallback. Deploy from the repository root:
+| Setting | Value |
+| --- | --- |
+| Root directory | `website` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
 
-```bash
-cd website && npm ci && npm run build
-cd .. && npx wrangler deploy
-```
-
-To build on every push, connect the repository in the Cloudflare dashboard →
-Workers & Pages → Create → Workers → Connect to Git. Use:
-
-- Root directory: `/`
-- Build command: `cd website && npm ci && npm run build`
-- Deploy command: `npx wrangler deploy`
-
-### Option B — Pages (build settings are in the dashboard)
-
-1. Push the repository to Git.
-2. Cloudflare Pages → Create project → connect the repository.
-3. Build command: `npm run build`, build output directory: `dist`, root directory: `website`.
-4. Add the `VITE_*` variables under Settings → Environment variables.
-5. Add a file `website/public/_redirects` with the line `/*  /index.html  200` for the SPA
-   fallback. Do this only for Pages. Workers already get the fallback from
-   `wrangler.jsonc`, and the same rule makes the Workers deploy fail with
-   "Infinite loop detected in this rule".
-
-Do not run both options for the same hostname. Pick one project.
+`public/_redirects` holds the SPA fallback (`/*  /index.html  200`), so deep links such as
+`/library` work. Keep that file. Do not add a Workers deploy step: Workers rejects this
+rule with "Infinite loop detected in this rule", and a Workers project gets a
+`*.workers.dev` address instead of `*.pages.dev`.
 
 ## Project structure
 
 ```
 website/
   public/games.json        bundled game catalog
+  public/_redirects        SPA fallback for Pages
   public/games/            first-party hosted games, when added
   src/firebase.ts          Firebase initialisation (env driven)
   src/services/            users, friends, presence, chat, games
