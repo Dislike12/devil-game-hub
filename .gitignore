@@ -4,6 +4,7 @@ website/dist/
 website/.env.local
 
 # tooling
+.wrangler/
 *.log
 
 # Freebuff

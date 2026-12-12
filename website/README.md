@@ -97,26 +97,26 @@ browser iframe. The player shows an "Open it in a new tab" fallback for those ga
 
 Cloudflare account id: `7df79c9183226f48f57683dc3dee499b`.
 
-This project deploys as a **Cloudflare Pages** project. The build settings live in the
-dashboard:
+This project deploys as a **Cloudflare Workers** project with static assets. The live site
+is `https://devil-game-hub.rngamingyt01.workers.dev`.
+
+`wrangler.jsonc` at the repository root points at `website/dist` and sends unknown paths
+to `index.html`, so deep links such as `/library` work. Build settings in the dashboard:
 
 | Setting | Value |
 | --- | --- |
-| Root directory | `website` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
+| Root directory | `/` |
+| Build command | `cd website && npm ci && npm run build` |
+| Deploy command | `npx wrangler deploy` |
 
-`public/_redirects` holds the SPA fallback (`/*  /index.html  200`), so deep links such as
-`/library` work. Keep that file. Do not add a Workers deploy step: Workers rejects this
-rule with "Infinite loop detected in this rule", and a Workers project gets a
-`*.workers.dev` address instead of `*.pages.dev`.
+Do not add a `_redirects` file. Workers rejects `/*  /index.html  200` with "Infinite loop
+detected in this rule", because the fallback is already set in `wrangler.jsonc`.
 
 ## Project structure
 
 ```
 website/
   public/games.json        bundled game catalog
-  public/_redirects        SPA fallback for Pages
   public/games/            first-party hosted games, when added
   src/firebase.ts          Firebase initialisation (env driven)
   src/services/            users, friends, presence, chat, games
