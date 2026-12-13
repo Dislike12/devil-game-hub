@@ -116,3 +116,132 @@ canvas {
     width: 0%;
   }
 }
+
+.login-loading {
+  background:
+    radial-gradient(circle at 50% 31%, rgba(94, 45, 180, 0.24), transparent 18%),
+    radial-gradient(circle at 12% 82%, rgba(168, 85, 247, 0.14), transparent 25%),
+    linear-gradient(135deg, #070719 0%, #100724 48%, #070719 100%);
+}
+
+.login-loading::before,
+.login-loading::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 240, 255, 0.05);
+  filter: blur(1px);
+}
+
+.login-loading::before {
+  left: -180px;
+  top: 8%;
+  box-shadow: 0 0 80px rgba(168, 85, 247, 0.12);
+}
+
+.login-loading::after {
+  right: -190px;
+  bottom: 4%;
+  box-shadow: 0 0 80px rgba(255, 0, 127, 0.12);
+}
+
+.login-loading-shard {
+  position: absolute;
+  width: 330px;
+  height: 110px;
+  transform: skewY(-30deg);
+  filter: blur(0.2px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.login-loading-shard::after {
+  content: '';
+  position: absolute;
+  inset: 14px 0 36px;
+  background: linear-gradient(90deg, transparent 2%, rgba(255, 0, 127, 0.8), transparent 88%);
+  filter: blur(7px);
+}
+
+.login-loading-shard-one {
+  left: -105px;
+  top: 6%;
+  border-right: 3px solid rgba(0, 240, 255, 0.55);
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(255, 0, 127, 0.38));
+  transform: rotate(38deg);
+}
+
+.login-loading-shard-two {
+  right: -145px;
+  bottom: 2%;
+  border-left: 3px solid rgba(0, 240, 255, 0.7);
+  background: linear-gradient(135deg, rgba(255, 0, 127, 0.38), rgba(0, 240, 255, 0.18));
+  transform: rotate(38deg);
+}
+
+.login-loader {
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, transparent 48%, rgba(6, 8, 20, 0.92) 49%),
+    conic-gradient(from 215deg, #00f0ff 0deg, #00f0ff 92deg, transparent 92deg, transparent 150deg, #a855f7 150deg, #ff007f 280deg, transparent 280deg);
+  box-shadow:
+    inset 0 0 22px rgba(0, 240, 255, 0.12),
+    0 0 32px rgba(168, 85, 247, 0.24);
+  animation: login-loader-turn 5s linear infinite;
+}
+
+.login-loader::before,
+.login-loader::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.login-loader::before {
+  inset: 19px;
+  border: 7px solid transparent;
+  border-top-color: #ff007f;
+  border-right-color: rgba(255, 0, 127, 0.65);
+  transform: rotate(-32deg);
+  filter: drop-shadow(0 0 7px rgba(255, 0, 127, 0.55));
+}
+
+.login-loader::after {
+  inset: 31px;
+  border: 2px solid rgba(0, 240, 255, 0.18);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.16);
+}
+
+.login-loader-inner {
+  position: relative;
+  z-index: 2;
+  border: 3px solid rgba(0, 240, 255, 0.85);
+  background: linear-gradient(145deg, rgba(25, 20, 49, 0.98), rgba(10, 10, 27, 0.98));
+  box-shadow:
+    0 0 16px rgba(0, 240, 255, 0.18),
+    0 0 22px rgba(255, 0, 127, 0.12),
+    inset 0 0 18px rgba(168, 85, 247, 0.12);
+  color: #ff007f;
+}
+
+.login-progress {
+  background: linear-gradient(90deg, #00f0ff 0%, #6f82e8 48%, #ff007f 100%);
+  box-shadow:
+    0 0 16px rgba(0, 240, 255, 0.42),
+    0 0 16px rgba(255, 0, 127, 0.32);
+}
+
+.login-check {
+  filter: drop-shadow(0 0 7px rgba(0, 255, 102, 0.62));
+}
+
+@keyframes login-loader-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

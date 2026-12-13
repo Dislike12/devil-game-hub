@@ -54,9 +54,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 }
 
 function LoginRoute() {
-  const status = useAuth((s) => s.status);
   if (TEST_MODE) return <Navigate to="/" replace />;
-  if (status === 'signedIn') return <Navigate to="/" replace />;
   return <Login />;
 }
 

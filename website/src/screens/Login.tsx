@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/auth';
 import { Icon } from '../components/Icon';
@@ -21,7 +21,6 @@ export default function Login() {
   const [stage, setStage] = useState<'login' | 'loading'>('login');
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState(0);
-  const started = useRef(false);
   const setup = checkFirebaseSetup();
 
   // Already signed in: skip the animation on reloads, otherwise replay it once.
@@ -31,26 +30,32 @@ export default function Login() {
       navigate('/', { replace: true });
       return;
     }
-    if (started.current) return;
-    started.current = true;
     setStage('loading');
 
-    const timers: number[] = [];
+    let cancelled = false;
     const run = async () => {
-      setProgress(35);
+      setProgress(12);
       await pause(500);
+      if (cancelled) return;
       setStep(1);
-      setProgress(70);
+      setProgress(48);
       await pause(500);
+      if (cancelled) return;
       setStep(2);
-      setProgress(100);
-      await pause(600);
+      setProgress(76);
+      await pause(650);
+      if (cancelled) return;
       setStep(3);
+      setProgress(100);
+      await pause(550);
+      if (cancelled) return;
       sessionStorage.setItem(ANIM_FLAG, '1');
       navigate('/', { replace: true });
     };
     void run();
-    return () => timers.forEach(window.clearTimeout);
+    return () => {
+      cancelled = true;
+    };
   }, [status, navigate]);
 
   useEffect(() => {
@@ -160,26 +165,47 @@ export default function Login() {
       <SetupCheckSheet open={setupOpen} onClose={() => setSetupOpen(false)} />
 
       {stage === 'loading' && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-void/95 px-8">
-          <div className="relative mb-8 flex h-24 w-24 items-center justify-center">
-            <span className="absolute inset-0 animate-pulseGlow rounded-full bg-purple/25 blur-xl" />
-            <span className="absolute inset-0 rounded-full border border-purple/60" />
-            <Icon name="gamepad" size={40} className="relative text-cyan" />
-          </div>
-          <p className="text-[18px] font-black text-white">Setting up your Hub</p>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.2em] text-secondary">
-            {progress}% complete
-          </p>
-          <div className="mt-5 h-2 w-full max-w-xs overflow-hidden rounded-full bg-surfaceLight">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan via-purple to-pink transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <div className="mt-6 w-full max-w-xs space-y-3">
-            <LoadingStep label="Verifying Account" done={step > 0} />
-            <LoadingStep label="Syncing Profile" done={step > 1} />
-            <LoadingStep label="Preparing Your Hub" done={step > 2} />
+        <div className="login-loading absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden px-7">
+          <div className="login-loading-shard login-loading-shard-one" />
+          <div className="login-loading-shard login-loading-shard-two" />
+          <div className="relative z-10 flex w-full max-w-[360px] flex-col items-center">
+            <div className="login-loader mb-7 flex h-[170px] w-[170px] items-center justify-center">
+              <div className="login-loader-inner flex h-[100px] w-[100px] items-center justify-center rounded-[28px]">
+                <Icon name="gamepad" size={54} className="text-cyan" strokeWidth={1.55} />
+              </div>
+            </div>
+
+            <p className="text-[34px] font-black leading-tight tracking-[-0.02em] text-white">
+              Logging you in...
+            </p>
+
+            <div className="mt-9 h-[26px] w-full max-w-[300px] overflow-hidden rounded-full border border-cyan/20 bg-[#15152b]/90 p-[3px] shadow-[0_0_24px_rgba(0,240,255,0.08)]">
+              <div
+                className="login-progress h-full rounded-full transition-[width] duration-500"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+
+            <div className="mt-7 w-full max-w-[300px] space-y-5">
+              <LoadingStep
+                icon="shield"
+                label="Verifying Account"
+                done={step >= 1}
+                active={step === 0}
+              />
+              <LoadingStep
+                icon="people"
+                label="Syncing Profile"
+                done={step >= 2}
+                active={step === 1}
+              />
+              <LoadingStep
+                icon="gamepad"
+                label="Preparing Your Hub"
+                done={step >= 3}
+                active={step === 2}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -189,11 +215,39 @@ export default function Login() {
 
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-function LoadingStep({ label, done }: { label: string; done: boolean }) {
+function LoadingStep({
+  icon,
+  label,
+  done,
+  active,
+}: {
+  icon: 'shield' | 'people' | 'gamepad';
+  label: string;
+  done: boolean;
+  active: boolean;
+}) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-edge bg-surface px-3 py-2">
-      <span className="text-[12px] font-semibold text-white">{label}</span>
-      {done ? <Icon name="check-circle" size={16} className="text-green" /> : <span className="h-1.5 w-1.5 rounded-full bg-muted" />}
+    <div className="flex h-[44px] items-center">
+      <span className="mr-5 flex w-[58px] items-center justify-center">
+        <Icon
+          name={icon}
+          size={38}
+          className={done ? 'text-cyan' : active ? 'text-pink' : 'text-purple'}
+          strokeWidth={1.7}
+        />
+      </span>
+      <span className="min-w-0 flex-1 text-[21px] font-bold text-white">{label}</span>
+      <span className="ml-4 flex h-7 w-7 items-center justify-center">
+        {done ? (
+          <span className="login-check flex h-7 w-7 items-center justify-center text-green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter">
+              <path d="M3 12.5l5.5 5.5L21 5" />
+            </svg>
+          </span>
+        ) : active ? (
+          <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-purple/20 border-t-pink" />
+        ) : null}
+      </span>
     </div>
   );
 }
